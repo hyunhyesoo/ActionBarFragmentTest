@@ -7,104 +7,92 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
-import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
-public class MainActivity extends AppCompatActivity implements ActionBar.TabListener {
-    ActionBar.Tab tabDog, tabCat, tabRabbit;
 
+@SuppressWarnings("deprecation")
+public class MainActivity extends AppCompatActivity implements ActionBar.TabListener {
+
+    ActionBar.Tab tabDog, tabCat, tabRabbit;
+    MyTabFragment[] myTabFragments = new MyTabFragment[3];
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-//        EdgeToEdge.enable(this);
-//        setContentView(R.layout.activity_main);
-//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-//            return insets;
-//        });
+        setContentView(R.layout.activity_main);
 
         ActionBar bar = getSupportActionBar();
-        bar.setNavigationMode(ActionBar.NAVIGATION_MODE_TABS);
+        if (bar != null) {
+            bar.setNavigationMode(ActionBar.NAVIGATION_MODE_TABS);
 
-        tabDog = bar.newTab();
-        tabDog.setText("땅콩이");
-        tabDog.setTabListener(this);
-        bar.addTab(tabDog);
+            tabDog = bar.newTab().setText("강아지").setTabListener(this);
+            bar.addTab(tabDog);
 
-        tabCat = bar.newTab();
-        tabCat.setText("고양이");
-        tabCat.setTabListener(this);
-        bar.addTab(tabCat);
+            tabCat = bar.newTab().setText("고양이").setTabListener(this);
+            bar.addTab(tabCat);
 
-        tabRabbit = bar.newTab();
-        tabRabbit.setText("토끼");
-        tabRabbit.setTabListener(this);
-        bar.addTab(tabRabbit);
+            tabRabbit = bar.newTab().setText("토끼").setTabListener(this);
+            bar.addTab(tabRabbit);
+        }
     }
-
-    MyTabFragment[] myTabFragments = new MyTabFragment[3];
 
     @Override
     public void onTabSelected(ActionBar.Tab tab, FragmentTransaction ft) {
-        MyTabFragment myTabFragment = null;
+        MyTabFragment selectedFragment;
+        int pos = tab.getPosition();
 
-        if(myTabFragments[tab.getPosition()] == null) {
-            myTabFragment = new MyTabFragment();
+        if (myTabFragments[pos] == null) {
+            selectedFragment = new MyTabFragment();
             Bundle data = new Bundle();
             data.putString("tabName", tab.getText().toString());
-            myTabFragment.setArguments(data);
-            myTabFragments[tab.getPosition()] = myTabFragment;
-        }else {
-            myTabFragment = myTabFragments[tab.getPosition()];
+            selectedFragment.setArguments(data);
+            myTabFragments[pos] = selectedFragment;
+        } else {
+            selectedFragment = myTabFragments[pos];
         }
-        ft.replace(android.R.id.content, myTabFragment);
+
+        ft.replace(R.id.fragment_container, selectedFragment);
     }
 
     @Override
-    public void onTabUnselected(ActionBar.Tab tab, FragmentTransaction ft) {
-
-    }
+    public void onTabUnselected(ActionBar.Tab tab, FragmentTransaction ft) {}
 
     @Override
-    public void onTabReselected(ActionBar.Tab tab, FragmentTransaction ft) {
-
-    }
+    public void onTabReselected(ActionBar.Tab tab, FragmentTransaction ft) {}
 
     public static class MyTabFragment extends Fragment {
-
         String tabName;
+
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
-            Bundle data = getArguments();
-            tabName = data.getString("tabName");
+            if (getArguments() != null) {
+                tabName = getArguments().getString("tabName");
+            }
         }
 
         @Nullable
         @Override
         public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-            super.onCreateView(inflater, container, savedInstanceState);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            LinearLayout linear = new LinearLayout(super.getActivity());
-            linear.setLayoutParams(params);
+            // 레이아웃 동적 생성
+            LinearLayout linear = new LinearLayout(getActivity());
+            linear.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT));
             linear.setOrientation(LinearLayout.VERTICAL);
 
-            if(tabName.equals("땅콩이"))
+            if ("강아지".equals(tabName)) {
                 linear.setBackgroundColor(Color.BLUE);
-            if(tabName.equals("고양이"))
-                linear.setBackgroundColor(Color.MAGENTA);
-            if(tabName.equals("토끼"))
-                linear.setBackgroundColor(Color.YELLOW);
+            } else if ("고양이".equals(tabName)) {
+                linear.setBackgroundColor(Color.RED);
+            } else if ("토끼".equals(tabName)) {
+                linear.setBackgroundColor(Color.GREEN);
+            }
 
             return linear;
         }
